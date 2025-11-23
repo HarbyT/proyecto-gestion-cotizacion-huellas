@@ -65,17 +65,17 @@ class CotizacionCreateView(LoginRequiredMixin, CreateView):
         context = super().get_context_data(**kwargs)
         
         if self.request.POST:
-            context['detalles'] = DetalleCotizacionFormSet(self.request.POST, instance=self.object)
+            context['formset'] = DetalleCotizacionFormSet(self.request.POST, instance=self.object)
         else:
-            context['detalles'] = DetalleCotizacionFormSet(instance=self.object)
+            context['formset'] = DetalleCotizacionFormSet(instance=self.object)
             
         return context
     
     def form_valid(self, form):
         context = self.get_context_data()
-        detalles = context['detalles']
+        formset = context['formset']
         
-        if detalles.is_valid():
+        if formset.is_valid():
             # Asignar usuario creador
             form.instance.usuario_creador = self.request.user
             
@@ -84,8 +84,8 @@ class CotizacionCreateView(LoginRequiredMixin, CreateView):
                 form.instance.codigo = self.generar_codigo()
             
             self.object = form.save()
-            detalles.instance = self.object
-            detalles.save()
+            formset.instance = self.object
+            formset.save()
             
             messages.success(self.request, f'Cotización {self.object.codigo} creada exitosamente.')
             return redirect('cotizaciones:cotizacion_detail', pk=self.object.pk)
@@ -123,19 +123,19 @@ class CotizacionUpdateView(LoginRequiredMixin, UpdateView):
         context = super().get_context_data(**kwargs)
         
         if self.request.POST:
-            context['detalles'] = DetalleCotizacionFormSet(self.request.POST, instance=self.object)
+            context['formset'] = DetalleCotizacionFormSet(self.request.POST, instance=self.object)
         else:
-            context['detalles'] = DetalleCotizacionFormSet(instance=self.object)
+            context['formset'] = DetalleCotizacionFormSet(instance=self.object)
             
         return context
     
     def form_valid(self, form):
         context = self.get_context_data()
-        detalles = context['detalles']
+        formset = context['formset']
         
-        if detalles.is_valid():
+        if formset.is_valid():
             self.object = form.save()
-            detalles.save()
+            formset.save()
             
             messages.success(self.request, f'Cotización {self.object.codigo} actualizada exitosamente.')
             return redirect('cotizaciones:cotizacion_detail', pk=self.object.pk)
