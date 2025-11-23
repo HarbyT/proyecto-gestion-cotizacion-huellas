@@ -10,12 +10,17 @@ class CotizacionForm(forms.ModelForm):
     class Meta:
         model = Cotizacion
         fields = [
-            'cliente', 
+            'cliente',
+            'titulo',
             'descripcion', 
             'observaciones',
             'condiciones_pago',
             'tiempo_entrega',
+            'forma_pago',
+            'validez_cotizacion',
+            'margen_utilidad',
             'descuento_porcentaje',
+            'incluir_iva',
             'iva_porcentaje',
             'fecha_vencimiento'
         ]
@@ -23,6 +28,10 @@ class CotizacionForm(forms.ModelForm):
             'cliente': forms.Select(attrs={
                 'class': 'form-select',
                 'required': True
+            }),
+            'titulo': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Título de la cotización'
             }),
             'descripcion': forms.Textarea(attrs={
                 'class': 'form-control',
@@ -43,11 +52,28 @@ class CotizacionForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'Ej: 5-7 días hábiles'
             }),
+            'forma_pago': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ej: Transferencia bancaria, efectivo'
+            }),
+            'validez_cotizacion': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ej: 30 días'
+            }),
+            'margen_utilidad': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': 0,
+                'max': 200,
+                'step': 0.01
+            }),
             'descuento_porcentaje': forms.NumberInput(attrs={
                 'class': 'form-control',
                 'min': 0,
                 'max': 100,
                 'step': 0.01
+            }),
+            'incluir_iva': forms.CheckboxInput(attrs={
+                'class': 'form-check-input'
             }),
             'iva_porcentaje': forms.NumberInput(attrs={
                 'class': 'form-control',
@@ -68,18 +94,26 @@ class CotizacionForm(forms.ModelForm):
         self.fields['cliente'].queryset = Cliente.objects.filter(activo=True).order_by('nombre')
         
         # Hacer algunos campos opcionales
+        self.fields['titulo'].required = False
         self.fields['descripcion'].required = False
         self.fields['observaciones'].required = False
         self.fields['condiciones_pago'].required = False
         self.fields['tiempo_entrega'].required = False
+        self.fields['forma_pago'].required = False
+        self.fields['validez_cotizacion'].required = False
         
         # Configurar labels
         self.fields['cliente'].label = "Cliente"
+        self.fields['titulo'].label = "Título de la Cotización"
         self.fields['descripcion'].label = "Descripción"
         self.fields['observaciones'].label = "Observaciones"
         self.fields['condiciones_pago'].label = "Condiciones de pago"
         self.fields['tiempo_entrega'].label = "Tiempo de entrega"
+        self.fields['forma_pago'].label = "Forma de pago"
+        self.fields['validez_cotizacion'].label = "Validez de la cotización"
+        self.fields['margen_utilidad'].label = "Margen de utilidad (%)"
         self.fields['descuento_porcentaje'].label = "Descuento general (%)"
+        self.fields['incluir_iva'].label = "Incluir IVA"
         self.fields['iva_porcentaje'].label = "IVA (%)"
         self.fields['fecha_vencimiento'].label = "Fecha de vencimiento"
 
@@ -91,15 +125,15 @@ class DetalleCotizacionForm(forms.ModelForm):
         fields = [
             'producto',
             'nombre_producto',
-            'descripcion',
-            'cantidad',
+            'descripcion_personalizada',
+            'tipo_papel',
+            'gramaje',
+            'tamaño_personalizado',
+            'acabados_personalizados',
+            'cantidad_minima',
             'costo_unitario',
-            'margen_utilidad',
             'precio_unitario',
-            'descuento_porcentaje',
-            'iva_porcentaje',
-            'especificaciones_tecnicas',
-            'observaciones'
+            'tiempo_produccion'
         ]
         widgets = {
             'producto': forms.Select(attrs={
@@ -109,12 +143,29 @@ class DetalleCotizacionForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'Nombre del producto'
             }),
-            'descripcion': forms.Textarea(attrs={
+            'descripcion_personalizada': forms.Textarea(attrs={
                 'class': 'form-control',
                 'rows': 2,
-                'placeholder': 'Descripción del producto'
+                'placeholder': 'Descripción personalizada del producto'
             }),
-            'cantidad': forms.NumberInput(attrs={
+            'tipo_papel': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ej: Bond, Propalcote, Couché'
+            }),
+            'gramaje': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ej: 90g, 150g'
+            }),
+            'tamaño_personalizado': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ej: A4, Carta, 10x15cm'
+            }),
+            'acabados_personalizados': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 2,
+                'placeholder': 'Ej: Barniz UV, laminado mate'
+            }),
+            'cantidad_minima': forms.NumberInput(attrs={
                 'class': 'form-control cantidad-input',
                 'min': 1,
                 'value': 1
@@ -124,42 +175,14 @@ class DetalleCotizacionForm(forms.ModelForm):
                 'min': 0,
                 'step': 0.01
             }),
-            'margen_utilidad': forms.NumberInput(attrs={
-                'class': 'form-control margen-input',
-                'min': 0,
-                'max': 1000,
-                'step': 0.01,
-                'value': 30
-            }),
             'precio_unitario': forms.NumberInput(attrs={
                 'class': 'form-control precio-input',
                 'min': 0,
-                'step': 0.01,
-                'readonly': True
+                'step': 0.01
             }),
-            'descuento_porcentaje': forms.NumberInput(attrs={
-                'class': 'form-control descuento-input',
-                'min': 0,
-                'max': 100,
-                'step': 0.01,
-                'value': 0
-            }),
-            'iva_porcentaje': forms.NumberInput(attrs={
-                'class': 'form-control iva-input',
-                'min': 0,
-                'max': 100,
-                'step': 0.01,
-                'value': 19
-            }),
-            'especificaciones_tecnicas': forms.Textarea(attrs={
+            'tiempo_produccion': forms.TextInput(attrs={
                 'class': 'form-control',
-                'rows': 2,
-                'placeholder': 'Especificaciones técnicas del producto'
-            }),
-            'observaciones': forms.Textarea(attrs={
-                'class': 'form-control',
-                'rows': 2,
-                'placeholder': 'Observaciones específicas'
+                'placeholder': 'Ej: 3-5 días hábiles'
             })
         }
     
@@ -170,22 +193,26 @@ class DetalleCotizacionForm(forms.ModelForm):
         self.fields['producto'].queryset = Producto.objects.filter(activo=True).order_by('nombre')
         
         # Hacer algunos campos opcionales
-        self.fields['descripcion'].required = False
-        self.fields['especificaciones_tecnicas'].required = False
-        self.fields['observaciones'].required = False
+        self.fields['nombre_producto'].required = False
+        self.fields['descripcion_personalizada'].required = False
+        self.fields['tipo_papel'].required = False
+        self.fields['gramaje'].required = False
+        self.fields['tamaño_personalizado'].required = False
+        self.fields['acabados_personalizados'].required = False
+        self.fields['tiempo_produccion'].required = False
         
         # Configurar labels
         self.fields['producto'].label = "Producto"
         self.fields['nombre_producto'].label = "Nombre"
-        self.fields['descripcion'].label = "Descripción"
-        self.fields['cantidad'].label = "Cantidad"
+        self.fields['descripcion_personalizada'].label = "Descripción personalizada"
+        self.fields['tipo_papel'].label = "Tipo de papel"
+        self.fields['gramaje'].label = "Gramaje"
+        self.fields['tamaño_personalizado'].label = "Tamaño"
+        self.fields['acabados_personalizados'].label = "Acabados personalizados"
+        self.fields['cantidad_minima'].label = "Cantidad mínima"
         self.fields['costo_unitario'].label = "Costo unitario"
-        self.fields['margen_utilidad'].label = "Margen (%)"
         self.fields['precio_unitario'].label = "Precio unitario"
-        self.fields['descuento_porcentaje'].label = "Descuento (%)"
-        self.fields['iva_porcentaje'].label = "IVA (%)"
-        self.fields['especificaciones_tecnicas'].label = "Especificaciones"
-        self.fields['observaciones'].label = "Observaciones"
+        self.fields['tiempo_produccion'].label = "Tiempo de producción"
 
 # Formset para manejar múltiples detalles
 DetalleCotizacionFormSet = inlineformset_factory(
@@ -198,16 +225,16 @@ DetalleCotizacionFormSet = inlineformset_factory(
     can_delete=True,  # Permitir eliminar detalles
     fields=[
         'producto',
-        'nombre_producto', 
-        'descripcion',
-        'cantidad',
+        'nombre_producto',
+        'descripcion_personalizada',
+        'tipo_papel',
+        'gramaje',
+        'tamaño_personalizado',
+        'acabados_personalizados',
+        'cantidad_minima',
         'costo_unitario',
-        'margen_utilidad',
         'precio_unitario',
-        'descuento_porcentaje',
-        'iva_porcentaje',
-        'especificaciones_tecnicas',
-        'observaciones'
+        'tiempo_produccion'
     ]
 )
 
