@@ -63,7 +63,7 @@ class CotizacionForm(forms.ModelForm):
             'margen_utilidad': forms.NumberInput(attrs={
                 'class': 'form-control',
                 'min': 0,
-                'max': 1000,
+                'max': 200,
                 'step': 0.01
             }),
             'descuento_porcentaje': forms.NumberInput(attrs={
